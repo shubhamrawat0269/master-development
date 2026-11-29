@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 
 function App() {
+  const URL = "http://192.168.1.14:4000";
   const [data, setData] = useState([]);
   const [progress, setProgress] = useState(0);
   const [newFileName, setNewFileName] = useState("");
 
   async function getData() {
-    const res = await fetch("http://192.168.1.5:4000/");
+    const res = await fetch(URL);
     const resInJSON = await res.json();
     setData(resInJSON);
   }
@@ -18,7 +19,7 @@ function App() {
     const fileDetails = e.target.files[0];
 
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", "http://192.168.1.5:4000/", true);
+    xhr.open("POST", URL, true);
     xhr.setRequestHeader("filename", fileDetails.name);
 
     xhr.onload = function () {
@@ -42,7 +43,7 @@ function App() {
   }
 
   async function handleDeleteFile(filename) {
-    const response = await fetch("http://192.168.1.5:4000/", {
+    const response = await fetch(URL, {
       method: "DELETE",
       body: filename,
     });
@@ -59,7 +60,7 @@ function App() {
   async function onSaveFile(oldFileName) {
     console.log({ oldFileName, newFileName });
 
-    const response = await fetch("http://192.168.1.5:4000/", {
+    const response = await fetch(URL, {
       method: "PATCH",
       body: JSON.stringify({ oldFileName, newFileName }),
     });
@@ -85,12 +86,8 @@ function App() {
             <div key={id} className="container">
               <p>{item}</p>
               <div className="container">
-                <a href={`http://192.168.1.5:4000/${item}?action=preview`}>
-                  Preview
-                </a>
-                <a href={`http://192.168.1.5:4000/${item}?action=download`}>
-                  Download
-                </a>
+                <a href={`${URL}/${item}?action=preview`}>Preview</a>
+                <a href={`${URL}/${item}?action=download`}>Download</a>
                 <button onClick={() => handleDeleteFile(item)}>Delete</button>
                 <button onClick={() => onRenameFile(item)}>Rename</button>
                 <button onClick={() => onSaveFile(item)}>Save</button>
