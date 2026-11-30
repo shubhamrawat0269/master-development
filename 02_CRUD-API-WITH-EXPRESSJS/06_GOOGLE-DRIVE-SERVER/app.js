@@ -1,21 +1,15 @@
 import cors from "cors";
 import express from "express";
-import { readdir, rm } from "fs/promises";
+import { createWriteStream } from "fs";
+import { readdir, rename, rm } from "fs/promises";
 
 const app = express();
 const PORT = 4000;
 
 app.use(cors());
 
-// app.use(express.static("public"));
-
-// app.use((req, res, next) => {
-//   if (req.query.action === "download") {
-//     res.set("Content-Disposition", "attachment");
-//   }
-//   const render = express.static("public");
-//   render(req, res, next);
-// });
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 app.get("/:filename", (req, res) => {
   const { filename } = req.params;
@@ -44,6 +38,27 @@ app.get("/", async (req, res) => {
   } catch (error) {
     console.error("Error reading directory:", error);
     res.status(500).json({ error: "Unable to read directory" });
+  }
+});
+
+app.patch("/edit-file", async (req, res) => {
+  const { oldFileName, newFileName } = req.body;
+  try {
+    await rename(`./public/${oldFileName}`, `./public/${newFileName}`);
+    res.send("File Edited Successfully");
+  } catch (error) {
+    console.error(error.message);
+  }
+});
+
+app.post("/upload-file", async (req, res) => {
+  try {
+    const writeStream = createWriteStream(`./public/${req.headers.filename}`);
+    req.pipe(writeStream);
+
+    res.send({ message: "File Uploaded Successfully" });
+  } catch (error) {
+    console.error(error.message);
   }
 });
 

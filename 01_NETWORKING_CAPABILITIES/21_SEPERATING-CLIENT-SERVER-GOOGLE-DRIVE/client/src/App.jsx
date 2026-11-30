@@ -19,7 +19,7 @@ function App() {
     const fileDetails = e.target.files[0];
 
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", URL, true);
+    xhr.open("POST", `${URL}/upload-file`, true);
     xhr.setRequestHeader("filename", fileDetails.name);
 
     xhr.onload = function () {
@@ -59,8 +59,11 @@ function App() {
   async function onSaveFile(oldFileName) {
     console.log({ oldFileName, newFileName });
 
-    const response = await fetch(URL, {
+    const response = await fetch(`${URL}/edit-file`, {
       method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
       body: JSON.stringify({ oldFileName, newFileName }),
     });
 
