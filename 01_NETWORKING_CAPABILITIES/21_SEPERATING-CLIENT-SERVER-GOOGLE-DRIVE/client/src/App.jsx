@@ -43,9 +43,8 @@ function App() {
   }
 
   async function handleDeleteFile(filename) {
-    const response = await fetch(URL, {
+    const response = await fetch(`${URL}/${filename}`, {
       method: "DELETE",
-      body: filename,
     });
 
     const actualData = await response.text();
