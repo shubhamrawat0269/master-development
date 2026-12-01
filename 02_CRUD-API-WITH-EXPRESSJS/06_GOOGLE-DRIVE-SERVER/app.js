@@ -33,8 +33,16 @@ app.delete("/:filename", async (req, res) => {
 
 app.get("/", async (req, res) => {
   try {
-    const items = await readdir("./public");
-    res.json(items);
+    const items = await readdir("./public", {
+      withFileTypes: true,
+    });
+
+    const formattedItems = items.map((item) => ({
+      name: item.name,
+      type: item.isDirectory() ? "directory" : "file",
+    }));
+
+    res.json(formattedItems);
   } catch (error) {
     console.error("Error reading directory:", error);
     res.status(500).json({ error: "Unable to read directory" });

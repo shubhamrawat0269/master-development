@@ -86,10 +86,18 @@ function App() {
         {data.map((item, id) => {
           return (
             <div key={id} className="container">
-              <p>{item}</p>
+              <p>{item.name}</p>
               <div className="container">
-                <a href={`${URL}/${item}?action=preview`}>Preview</a>
-                <a href={`${URL}/${item}?action=download`}>Download</a>
+                {item.type === "file" ? (
+                  <div className="container">
+                    <a href={`${URL}/${item.name}?action=preview`}>Preview</a>
+                    <a href={`${URL}/${item.name}?action=download`}>Download</a>
+                  </div>
+                ) : (
+                  <div className="container">
+                    <a href={``}>Open</a>
+                  </div>
+                )}
                 <button onClick={() => handleDeleteFile(item)}>Delete</button>
                 <button onClick={() => onRenameFile(item)}>Rename</button>
                 <button onClick={() => onSaveFile(item)}>Save</button>
