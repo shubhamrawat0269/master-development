@@ -11,27 +11,7 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.get("/:filename", (req, res) => {
-  const { filename } = req.params;
-  if (req.query.action === "download") {
-    res.set("Content-Disposition", "attachment");
-  }
-  res.sendFile(`${import.meta.dirname}/public/${filename}`);
-});
-
-app.delete("/:filename", async (req, res) => {
-  const { filename } = req.params;
-  console.log(filename);
-  try {
-    await rm(`./public/${filename}`);
-    res.send({ message: "File Deleted Successfully." });
-  } catch (error) {
-    console.log("Error : ", error.message);
-    res.end("Error Occured");
-  }
-});
-
-app.get("/", async (req, res) => {
+app.get("/directory", async (req, res) => {
   try {
     const items = await readdir("./public", {
       withFileTypes: true,
@@ -44,8 +24,28 @@ app.get("/", async (req, res) => {
 
     res.json(formattedItems);
   } catch (error) {
-    console.error("Error reading directory:", error);
+    console.error("Error reading directory:", error.message);
     res.status(500).json({ error: "Unable to read directory" });
+  }
+});
+
+app.get("/files/:filename", (req, res) => {
+  const { filename } = req.params;
+  if (req.query.action === "download") {
+    res.set("Content-Disposition", "attachment");
+  }
+  res.sendFile(`${import.meta.dirname}/public/${filename}`);
+});
+
+app.delete("/files/:filename", async (req, res) => {
+  const { filename } = req.params;
+  console.log(filename);
+  try {
+    await rm(`./public/${filename}`);
+    res.send({ message: "File Deleted Successfully." });
+  } catch (error) {
+    console.log("Error : ", error.message);
+    res.end("Error Occured");
   }
 });
 

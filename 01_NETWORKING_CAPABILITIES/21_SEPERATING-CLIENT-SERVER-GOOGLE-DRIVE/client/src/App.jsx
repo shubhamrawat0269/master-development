@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 
 function App() {
-  const URL = "http://192.168.1.14:4000";
+  const BASE_URL = "http://192.168.1.9:4000";
   const [data, setData] = useState([]);
   const [progress, setProgress] = useState(0);
   const [newFileName, setNewFileName] = useState("");
 
   async function getData() {
-    const res = await fetch(URL);
+    const res = await fetch(`${BASE_URL}/directory`);
     const resInJSON = await res.json();
     setData(resInJSON);
   }
@@ -19,7 +19,7 @@ function App() {
     const fileDetails = e.target.files[0];
 
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", `${URL}/upload-file`, true);
+    xhr.open("POST", `${BASE_URL}/upload-file`, true);
     xhr.setRequestHeader("filename", fileDetails.name);
 
     xhr.onload = function () {
@@ -43,7 +43,7 @@ function App() {
   }
 
   async function handleDeleteFile(filename) {
-    const response = await fetch(`${URL}/${filename}`, {
+    const response = await fetch(`${BASE_URL}/files/${filename}`, {
       method: "DELETE",
     });
 
@@ -59,7 +59,7 @@ function App() {
   async function onSaveFile(oldFileName) {
     console.log({ oldFileName, newFileName });
 
-    const response = await fetch(`${URL}/edit-file`, {
+    const response = await fetch(`${BASE_URL}/edit-file`, {
       method: "PATCH",
       headers: {
         "Content-Type": "application/json",
@@ -86,21 +86,26 @@ function App() {
         {data.map((item, id) => {
           return (
             <div key={id} className="container">
+              <span>{item.type === "file" ? "🗃️" : "📁"}</span>
               <p>{item.name}</p>
               <div className="container">
                 {item.type === "file" ? (
                   <div className="container">
-                    <a href={`${URL}/${item.name}?action=preview`}>Preview</a>
-                    <a href={`${URL}/${item.name}?action=download`}>Download</a>
+                    <a href={`${BASE_URL}/files/${item.name}?action=preview`}>
+                      Preview
+                    </a>
+                    <a href={`${BASE_URL}/files/${item.name}?action=download`}>
+                      Download
+                    </a>
                   </div>
                 ) : (
                   <div className="container">
-                    <a href={``}>Open</a>
+                    <a href={`/${item.name}`}>Open</a>
                   </div>
                 )}
-                <button onClick={() => handleDeleteFile(item)}>Delete</button>
-                <button onClick={() => onRenameFile(item)}>Rename</button>
-                <button onClick={() => onSaveFile(item)}>Save</button>
+                <button onClick={() => handleDeleteFile(item.name)}>Delete</button>
+                <button onClick={() => onRenameFile(item.name)}>Rename</button>
+                <button onClick={() => onSaveFile(item.name)}>Save</button>
               </div>
             </div>
           );
