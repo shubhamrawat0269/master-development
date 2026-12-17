@@ -11,9 +11,13 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.get("/directory", async (req, res) => {
+app.get("/directory{/:dirname}", async (req, res) => {
+  const { dirname } = req.params;
+
   try {
-    const items = await readdir("./public", {
+    const fullPath = `./public/${dirname ? dirname : ""}`;
+
+    const items = await readdir(fullPath, {
       withFileTypes: true,
     });
 
