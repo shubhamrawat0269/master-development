@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
 function DirectoryView() {
   const BASE_URL = "http://192.168.1.9:4000";
@@ -93,16 +93,20 @@ function DirectoryView() {
               <div className="container">
                 {item.type === "file" ? (
                   <div className="container">
-                    <a href={`${BASE_URL}/files/${item.name}?action=preview`}>
+                    <a
+                      href={`${BASE_URL}/files/${dirPath}/${item.name}?action=preview`}
+                    >
                       Preview
                     </a>
-                    <a href={`${BASE_URL}/files/${item.name}?action=download`}>
+                    <a
+                      href={`${BASE_URL}/files/${dirPath}/${item.name}?action=download`}
+                    >
                       Download
                     </a>
                   </div>
                 ) : (
                   <div className="container">
-                    <a href={`/${item.name}`}>Open</a>
+                    <Link to={`./${item.name}`}>Open</Link>
                   </div>
                 )}
                 <button onClick={() => handleDeleteFile(item.name)}>

@@ -1,3 +1,4 @@
+import path from "path";
 import cors from "cors";
 import express from "express";
 import { createWriteStream } from "fs";
@@ -11,13 +12,13 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.get("/directory{/:dirname}", async (req, res) => {
-  const { dirname } = req.params;
-
+app.get("/directory{/*pathname}", async (req, res) => {
+  const { pathname = [] } = req.params;
+  // console.log(pathname);
   try {
-    const fullPath = `./public/${dirname ? dirname : ""}`;
+    const fullFilePath = path.join(import.meta.dirname, "public", ...pathname);
 
-    const items = await readdir(fullPath, {
+    const items = await readdir(fullFilePath, {
       withFileTypes: true,
     });
 
@@ -33,12 +34,15 @@ app.get("/directory{/:dirname}", async (req, res) => {
   }
 });
 
-app.get("/files/:filename", (req, res) => {
-  const { filename } = req.params;
+app.get("/files/*filepath", (req, res) => {
+  const { filepath } = req.params;
+
+  const fullFilePath = path.join(import.meta.dirname, "public", ...filepath);
+
   if (req.query.action === "download") {
     res.set("Content-Disposition", "attachment");
   }
-  res.sendFile(`${import.meta.dirname}/public/${filename}`);
+  res.sendFile(fullFilePath);
 });
 
 app.delete("/files/:filename", async (req, res) => {
