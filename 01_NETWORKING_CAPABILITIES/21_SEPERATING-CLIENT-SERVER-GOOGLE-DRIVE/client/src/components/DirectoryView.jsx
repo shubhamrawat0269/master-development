@@ -23,7 +23,11 @@ function DirectoryView() {
     const fileDetails = e.target.files[0];
 
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", `${BASE_URL}/upload-file`, true);
+    xhr.open(
+      "POST",
+      `${BASE_URL}/upload-file${dirPath ? "/" + dirPath : ""}`,
+      true,
+    );
     xhr.setRequestHeader("filename", fileDetails.name);
 
     xhr.onload = function () {
@@ -109,12 +113,12 @@ function DirectoryView() {
                   {item.type === "file" ? (
                     <div className="container">
                       <a
-                        href={`${BASE_URL}/files${dirPath}/${item.name}?action=preview`}
+                        href={`${BASE_URL}/files${dirPath ? "/" + dirPath : ""}/${item.name}?action=preview`}
                       >
                         Preview
                       </a>
                       <a
-                        href={`${BASE_URL}/files${dirPath}/${item.name}?action=download`}
+                        href={`${BASE_URL}/files${dirPath ? "/" + dirPath : ""}/${item.name}?action=download`}
                       >
                         Download
                       </a>

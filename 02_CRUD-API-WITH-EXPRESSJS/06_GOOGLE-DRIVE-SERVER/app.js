@@ -92,9 +92,19 @@ app.patch("/edit-file{/*filepath}", async (req, res) => {
   }
 });
 
-app.post("/upload-file", async (req, res) => {
+app.post("/upload-file{/*filepath}", async (req, res) => {
+  const { filename } = req.headers;
+  const { filepath = "" } = req.params;
+
+  const newFilePath = path.join(
+    import.meta.dirname,
+    "public",
+    ...filepath,
+    filename,
+  );
+
   try {
-    const writeStream = createWriteStream(`./public/${req.headers.filename}`);
+    const writeStream = createWriteStream(newFilePath);
     req.pipe(writeStream);
 
     res.send({ message: "File Uploaded Successfully" });
