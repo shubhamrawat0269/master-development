@@ -45,11 +45,20 @@ app.get("/files/*filepath", (req, res) => {
   res.sendFile(fullFilePath);
 });
 
-app.delete("/files/:filename", async (req, res) => {
-  const { filename } = req.params;
-  console.log(filename);
+app.delete("/files{/*filepath}", async (req, res) => {
+  const { filepath = "" } = req.params;
+  const { filename } = req.body;
+  console.log(filepath);
+
+  const filePath = path.join(
+    import.meta.dirname,
+    "public",
+    ...filepath,
+    filename,
+  );
+
   try {
-    await rm(`./public/${filename}`);
+    await rm(filePath, { recursive: true });
     res.send({ message: "File Deleted Successfully." });
   } catch (error) {
     console.log("Error : ", error.message);
@@ -57,10 +66,26 @@ app.delete("/files/:filename", async (req, res) => {
   }
 });
 
-app.patch("/edit-file", async (req, res) => {
-  const { oldFileName, newFileName } = req.body;
+app.patch("/edit-file{/*filepath}", async (req, res) => {
+  const { oldFileName = "", newFileName = "" } = req.body;
+  const { filepath = "" } = req.params;
+
+  const oldFilePath = path.join(
+    import.meta.dirname,
+    "public",
+    ...filepath,
+    oldFileName,
+  );
+
+  const newFilePath = path.join(
+    import.meta.dirname,
+    "public",
+    ...filepath,
+    newFileName,
+  );
+
   try {
-    await rename(`./public/${oldFileName}`, `./public/${newFileName}`);
+    await rename(oldFilePath, newFilePath);
     res.send("File Edited Successfully");
   } catch (error) {
     console.error(error.message);

@@ -47,9 +47,16 @@ function DirectoryView() {
   }
 
   async function handleDeleteFile(filename) {
-    const response = await fetch(`${BASE_URL}/files/${filename}`, {
-      method: "DELETE",
-    });
+    const response = await fetch(
+      `${BASE_URL}/files${dirPath ? "/" + dirPath : ""}`,
+      {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ filename }),
+      },
+    );
 
     const actualData = await response.text();
     getData();
@@ -62,13 +69,16 @@ function DirectoryView() {
 
   async function onSaveFile(oldFileName) {
     // console.log({ oldFileName, newFileName });
-    const response = await fetch(`${BASE_URL}/edit-file`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
+    const response = await fetch(
+      `${BASE_URL}/edit-file${dirPath ? "/" + dirPath : ""}`,
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ oldFileName, newFileName }),
       },
-      body: JSON.stringify({ oldFileName, newFileName }),
-    });
+    );
 
     const actualData = await response.text();
     getData();
