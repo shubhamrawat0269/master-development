@@ -9,13 +9,15 @@ function DirectoryView() {
   const { "*": dirPath } = useParams();
 
   async function getData() {
-    const res = await fetch(`${BASE_URL}/directory/${dirPath}`);
+    const res = await fetch(
+      `${BASE_URL}/directory${dirPath ? "/" + dirPath : ""}`,
+    );
     const resInJSON = await res.json();
     setData(resInJSON);
   }
   useEffect(() => {
     getData();
-  }, []);
+  }, [dirPath]);
 
   async function handleFileChange(e) {
     const fileDetails = e.target.files[0];
@@ -59,8 +61,7 @@ function DirectoryView() {
   }
 
   async function onSaveFile(oldFileName) {
-    console.log({ oldFileName, newFileName });
-
+    // console.log({ oldFileName, newFileName });
     const response = await fetch(`${BASE_URL}/edit-file`, {
       method: "PATCH",
       headers: {
