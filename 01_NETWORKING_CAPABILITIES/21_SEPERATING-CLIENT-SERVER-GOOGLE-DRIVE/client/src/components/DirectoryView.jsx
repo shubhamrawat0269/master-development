@@ -71,6 +71,7 @@ function DirectoryView() {
 
     const actualData = await response.text();
     getData();
+    setNewFileName("");
     console.log(actualData);
   }
 
@@ -94,12 +95,12 @@ function DirectoryView() {
                 {item.type === "file" ? (
                   <div className="container">
                     <a
-                      href={`${BASE_URL}/files/${dirPath}/${item.name}?action=preview`}
+                      href={`${BASE_URL}/files${dirPath}/${item.name}?action=preview`}
                     >
                       Preview
                     </a>
                     <a
-                      href={`${BASE_URL}/files/${dirPath}/${item.name}?action=download`}
+                      href={`${BASE_URL}/files${dirPath}/${item.name}?action=download`}
                     >
                       Download
                     </a>
