@@ -97,39 +97,45 @@ function DirectoryView() {
       />
       <div>{`${progress}%`}</div>
       <div>
-        {data.map((item, id) => {
-          return (
-            <div key={id} className="container">
-              <span>{item.type === "file" ? "🗃️" : "📁"}</span>
-              <p>{item.name}</p>
-              <div className="container">
-                {item.type === "file" ? (
-                  <div className="container">
-                    <a
-                      href={`${BASE_URL}/files${dirPath}/${item.name}?action=preview`}
-                    >
-                      Preview
-                    </a>
-                    <a
-                      href={`${BASE_URL}/files${dirPath}/${item.name}?action=download`}
-                    >
-                      Download
-                    </a>
-                  </div>
-                ) : (
-                  <div className="container">
-                    <Link to={`./${item.name}`}>Open</Link>
-                  </div>
-                )}
-                <button onClick={() => handleDeleteFile(item.name)}>
-                  Delete
-                </button>
-                <button onClick={() => onRenameFile(item.name)}>Rename</button>
-                <button onClick={() => onSaveFile(item.name)}>Save</button>
+        {!data.length ? (
+          <p>No Files/Directory Found.</p>
+        ) : (
+          data.map((item, id) => {
+            return (
+              <div key={id} className="container">
+                <span>{item.type === "file" ? "🗃️" : "📁"}</span>
+                <p>{item.name}</p>
+                <div className="container">
+                  {item.type === "file" ? (
+                    <div className="container">
+                      <a
+                        href={`${BASE_URL}/files${dirPath}/${item.name}?action=preview`}
+                      >
+                        Preview
+                      </a>
+                      <a
+                        href={`${BASE_URL}/files${dirPath}/${item.name}?action=download`}
+                      >
+                        Download
+                      </a>
+                    </div>
+                  ) : (
+                    <div className="container">
+                      <Link to={`./${item.name}`}>Open</Link>
+                    </div>
+                  )}
+                  <button onClick={() => handleDeleteFile(item.name)}>
+                    Delete
+                  </button>
+                  <button onClick={() => onRenameFile(item.name)}>
+                    Rename
+                  </button>
+                  <button onClick={() => onSaveFile(item.name)}>Save</button>
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </div>
     </div>
   );
