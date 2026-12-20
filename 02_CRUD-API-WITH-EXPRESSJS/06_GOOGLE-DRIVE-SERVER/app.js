@@ -2,7 +2,7 @@ import path from "path";
 import cors from "cors";
 import express from "express";
 import { createWriteStream } from "fs";
-import { readdir, rename, rm } from "fs/promises";
+import { mkdir, readdir, rename, rm } from "fs/promises";
 
 const app = express();
 const PORT = 4000;
@@ -30,6 +30,26 @@ app.get("/directory{/*pathname}", async (req, res) => {
     res.json(formattedItems);
   } catch (error) {
     console.error("Error reading directory:", error.message);
+    res.status(500).json({ error: "Unable to read directory" });
+  }
+});
+
+app.post("/directory{/*pathname}", async (req, res) => {
+  const { pathname = [] } = req.params;
+  const { newDirectoryName } = req.body;
+
+  try {
+    const fullFilePath = path.join(
+      import.meta.dirname,
+      "public",
+      ...pathname,
+      newDirectoryName,
+    );
+    
+    await mkdir(fullFilePath);
+    res.json({ message: "Directory Created Successfully" });
+  } catch (error) {
+    console.error("Error creating directory:", error.message);
     res.status(500).json({ error: "Unable to read directory" });
   }
 });

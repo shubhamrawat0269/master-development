@@ -6,6 +6,7 @@ function DirectoryView() {
   const [data, setData] = useState([]);
   const [progress, setProgress] = useState(0);
   const [newFileName, setNewFileName] = useState("");
+  const [newDirectoryName, setNewDirectoryName] = useState("");
   const { "*": dirPath } = useParams();
 
   async function getData() {
@@ -67,6 +68,27 @@ function DirectoryView() {
     console.log(actualData);
   }
 
+  async function handleCreateDirectory() {
+    try {
+      const res = await fetch(
+        `${BASE_URL}/directory${dirPath ? "/" + dirPath : ""}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ newDirectoryName }),
+        },
+      );
+      const resInJSON = await res.json();
+      setNewDirectoryName("");
+      getData();
+      console.log(resInJSON);
+    } catch (error) {
+      console.log(error.message);
+    }
+  }
+
   function onRenameFile(oldFileName) {
     setNewFileName(oldFileName);
   }
@@ -100,6 +122,14 @@ function DirectoryView() {
         onChange={(e) => setNewFileName(e.target.value)}
       />
       <div>{`${progress}%`}</div>
+      <div>
+        <input
+          type="text"
+          value={newDirectoryName}
+          onChange={(e) => setNewDirectoryName(e.target.value)}
+        />
+        <button onClick={handleCreateDirectory}>Create Directory</button>
+      </div>
       <div>
         {!data.length ? (
           <p>No Files/Directory Found.</p>
