@@ -1,14 +1,6 @@
 [
-  {
-    "id": 10,
-    "name": "test.png",
-    "parentDir": 213,
-    "size": 4333
-  },  
-  {
-    "id": 11,
-    "name": "application.pdf",
-    "parentDir": 21,
-    "size": 43312
-  }  
+  { "id": "8e83d415-ea83-4886-bd80-95105f0f00a5", "name": "hello.txt" },
+  { "id": "e51670f9-cbc6-41e9-820b-392be9c106fc", "name": "script.js" },
+  { "id": "3e67792f-8776-41ee-a4f5-dff9e833c029", "name": "script.js" },
+  { "id": "4340c335-dc59-462b-86be-da7c137aadca", "name": "intro.txt" }
 ]
