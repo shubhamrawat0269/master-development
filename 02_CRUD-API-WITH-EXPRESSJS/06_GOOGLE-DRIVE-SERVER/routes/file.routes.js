@@ -1,18 +1,14 @@
 import express from "express";
 import path from "path";
-import { rm } from "fs/promises";
+import { rm, writeFile } from "fs/promises";
+import filesDB from "../filesDB.json" with { type: "json" };
 
 const router = express.Router();
 
-router.get("/*filepath", (req, res) => {
-  const { filepath } = req.params;
+router.get("/:filename", (req, res) => {
+  const { filename } = req.params;
 
-  const fullFilePath = path.join(
-    import.meta.dirname,
-    "..",
-    "public",
-    ...filepath,
-  );
+  const fullFilePath = path.join(import.meta.dirname, "..", "public", filename);
 
   if (req.query.action === "download") {
     res.set("Content-Disposition", "attachment");
@@ -21,21 +17,16 @@ router.get("/*filepath", (req, res) => {
   res.sendFile(fullFilePath);
 });
 
-router.delete("/{*filepath}", async (req, res) => {
-  const { filepath = [] } = req.params;
-  const { filename } = req.body;
-
-  const filePath = path.join(
-    import.meta.dirname,
-    "..",
-    "public",
-    ...filepath,
-    filename,
-  );
+router.delete("/:filename", async (req, res) => {
+  const { filename } = req.params;
+  const fileId = path.parse(filename).name;
+  const filePath = path.join(import.meta.dirname, "..", "public", filename);
 
   try {
-    await rm(filePath, { recursive: true });
+    const filterData = filesDB.filter((content) => content.id !== fileId);
+    await writeFile("./filesDB.json", JSON.stringify(filterData));
 
+    await rm(filePath, { recursive: true });
     res.json({ message: "File Deleted Successfully." });
   } catch (error) {
     console.error(error.message);

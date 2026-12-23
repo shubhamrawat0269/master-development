@@ -15,7 +15,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/directory", directoryRouter);
-app.use("/files", fileRouter);
+app.use("/file", fileRouter);
 app.use("/edit-file", editFileRouter);
 app.use("/upload-file", uploadRouter);
 
