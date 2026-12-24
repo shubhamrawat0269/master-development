@@ -1,32 +1,22 @@
 import express from "express";
-import path from "path";
-import { rename } from "fs/promises";
+import { writeFile } from "fs/promises";
 
+import filesDB from "../filesDB.json" with { type: "json" };
 const router = express.Router();
 
-router.patch("/{*filepath}", async (req, res) => {
-  const { oldFileName = "", newFileName = "" } = req.body;
-  const { filepath = [] } = req.params;
-
-  const oldFilePath = path.join(
-    import.meta.dirname,
-    "..",
-    "public",
-    ...filepath,
-    oldFileName,
-  );
-
-  const newFilePath = path.join(
-    import.meta.dirname,
-    "..",
-    "public",
-    ...filepath,
-    newFileName,
-  );
+router.patch("/:fileId", async (req, res) => {
+  const { newFileName = "" } = req.body;
+  const { fileId } = req.params;
 
   try {
-    await rename(oldFilePath, newFilePath);
-    res.send("File Edited Successfully");
+    const fileData = filesDB.map((file) => {
+      if (file.id === fileId) {
+        file.name = newFileName;
+      }
+      return file;
+    });
+    await writeFile("./filesDB.json", JSON.stringify(fileData));
+    res.send({ message: "File Edited Successfully" });
   } catch (error) {
     console.error(error.message);
     res.status(500).send("Unable to edit file");

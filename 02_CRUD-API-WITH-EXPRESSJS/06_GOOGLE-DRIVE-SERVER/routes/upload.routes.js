@@ -18,7 +18,7 @@ router.post("/:filename", async (req, res) => {
     `${id}${ext}`,
   );
   const writeStream = createWriteStream(newFilePath);
-  filesDB.push({ id, name: filename });
+  filesDB.push({ id, name: filename, ext });
   await writeFile("./filesDB.json", JSON.stringify(filesDB));
 
   req.pipe(writeStream);
