@@ -1,30 +1,20 @@
-import express from "express";
 import path from "path";
-import { mkdir, readdir } from "fs/promises";
+import express from "express";
+import { mkdir } from "fs/promises";
+import folderDB from "../folderDB.json" with { type: "json" };
 
 const router = express.Router();
 
-router.get("{/*pathname}", async (req, res) => {
-  const { pathname = [] } = req.params;
+router.get("{/*dirname}", async (req, res) => {
+  const { dirname } = req.params;
 
   try {
-    const fullFilePath = path.join(
-      import.meta.dirname,
-      "..",
-      "public",
-      ...pathname,
-    );
-
-    const items = await readdir(fullFilePath, {
-      withFileTypes: true,
-    });
-
-    const formattedItems = items.map((item) => ({
-      name: item.name,
-      type: item.isDirectory() ? "directory" : "file",
-    }));
-
-    res.json(formattedItems);
+    if (!dirname) {
+      res.status(200).json(folderDB[0]);
+    } else {
+      console.log(folderDB[0]);
+      res.status(500).json({ message: "Given Directory Serving" });
+    }
   } catch (error) {
     console.error(error.message);
     res.status(500).json({ error: "Unable to read directory" });

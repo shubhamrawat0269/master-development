@@ -76,7 +76,6 @@ router.post("/upload/:filename", async (req, res) => {
 
 router.delete("/:fileId", async (req, res) => {
   const { fileId } = req.params;
-  // const fileId = path.parse(filename).name;
   try {
     const fileDetail = filesDB.find((file) => file.id == fileId);
     const filterData = filesDB.filter((content) => content.id !== fileId);

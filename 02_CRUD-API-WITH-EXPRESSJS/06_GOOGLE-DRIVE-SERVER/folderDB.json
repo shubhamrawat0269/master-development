@@ -3,12 +3,10 @@
     "id": "5c90ac17-24d9-4654-a34d-1a59fac5f9c7",
     "name": "root",
     "parentDir": null,
-    "content": {
-      "files": [
-        "ef966914-4022-4690-aea4-0cd72c87b2a1",
-        "79521c13-af97-4e08-9336-544258585db3"
-      ],
-      "directories": []
-    }
+    "files": [
+      "ef966914-4022-4690-aea4-0cd72c87b2a1",
+      "79521c13-af97-4e08-9336-544258585db3"
+    ],
+    "directories": []
   }
 ]
