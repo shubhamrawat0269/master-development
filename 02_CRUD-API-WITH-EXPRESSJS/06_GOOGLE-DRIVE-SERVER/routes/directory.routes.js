@@ -1,23 +1,23 @@
 import path from "path";
 import express from "express";
 import { mkdir } from "fs/promises";
+import filesDB from "../filesDB.json" with { type: "json" };
 import folderDB from "../folderDB.json" with { type: "json" };
 
 const router = express.Router();
 
-router.get("{/*dirname}", async (req, res) => {
-  const { dirname } = req.params;
+router.get("{/*id}", async (req, res) => {
+  const { id } = req.params;
 
-  try {
-    if (!dirname) {
-      res.status(200).json(folderDB[0]);
-    } else {
-      console.log(folderDB[0]);
-      res.status(500).json({ message: "Given Directory Serving" });
-    }
-  } catch (error) {
-    console.error(error.message);
-    res.status(500).json({ error: "Unable to read directory" });
+  if (!id) {
+    const rootDirectory = folderDB[0];
+    const files = rootDirectory.files.map((fileId) => {
+      return filesDB.find((file) => file.id === fileId);
+    });
+    res.json({ ...rootDirectory, files });
+  } else {
+    const folderData = folderDB.find((file) => file.id === id[0]);
+    res.json(folderData);
   }
 });
 
