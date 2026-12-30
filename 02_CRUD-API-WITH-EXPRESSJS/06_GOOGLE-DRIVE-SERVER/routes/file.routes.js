@@ -3,6 +3,7 @@ import path from "path";
 import { createWriteStream } from "fs";
 import { rm, writeFile } from "fs/promises";
 import filesDB from "../filesDB.json" with { type: "json" };
+import folderDB from "../folderDB.json" with { type: "json" };
 
 const router = express.Router();
 
@@ -49,6 +50,7 @@ router.patch("/edit/:fileId", async (req, res) => {
 
 router.post("/upload/:filename", async (req, res) => {
   const { filename } = req.params;
+  const parentDirId = req.headers.parentdirid || folderDB[0].id;
   const id = crypto.randomUUID();
   const ext = path.extname(filename);
 
@@ -59,8 +61,15 @@ router.post("/upload/:filename", async (req, res) => {
     `${id}${ext}`,
   );
   const writeStream = createWriteStream(newFilePath);
-  filesDB.push({ id, name: filename, ext });
+  filesDB.push({ id, name: filename, ext, parentDirId });
+
+  const parentDirData = folderDB.find(
+    (directoryData) => directoryData.id === parentDirId,
+  );
+  parentDirData.files.push(id);
+
   await writeFile("./filesDB.json", JSON.stringify(filesDB));
+  await writeFile("./folderDB.json", JSON.stringify(folderDB));
 
   req.pipe(writeStream);
 
@@ -78,14 +87,20 @@ router.delete("/:fileId", async (req, res) => {
   const { fileId } = req.params;
   try {
     const fileDetail = filesDB.find((file) => file.id == fileId);
-    const filterData = filesDB.filter((content) => content.id !== fileId);
+    const filterFileData = filesDB.filter((content) => content.id !== fileId);
+    const rootDirectory = folderDB.find(
+      (folder) => folder.id === fileDetail.parentDirId,
+    );
+    rootDirectory.files = rootDirectory.files.filter((id) => id !== fileId);
+
     const filePath = path.join(
       import.meta.dirname,
       "..",
       "public",
       `${fileDetail.id}${fileDetail.ext}`,
     );
-    await writeFile("./filesDB.json", JSON.stringify(filterData));
+    await writeFile("./filesDB.json", JSON.stringify(filterFileData));
+    await writeFile("./folderDB.json", JSON.stringify(folderDB));
 
     await rm(filePath, { recursive: true });
     res.json({ message: "File Deleted Successfully." });

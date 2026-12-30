@@ -1,12 +1,1 @@
-[
-  {
-    "id": "5c90ac17-24d9-4654-a34d-1a59fac5f9c7",
-    "name": "root",
-    "parentDir": null,
-    "files": [
-      "3ced0cef-e9c3-492d-833f-ba60fdcf7abf",
-      "b08b3993-7881-4882-a5e7-099c4db89825"
-    ],
-    "directories": []
-  }
-]
+[{"id":"5c90ac17-24d9-4654-a34d-1a59fac5f9c7","name":"root","parentDir":null,"files":["eccb5dd1-6c32-4397-9748-5aff69a442e9","77acd63a-2289-4915-bf3d-37bd872ae644","11b7e123-a33b-4e1d-a392-e2a386cf611f","f52a3bb7-ab04-4915-a756-c2f8c54893eb","60d6c52d-0bd4-4c04-b717-685392911c30","d9f70e47-9545-4587-9230-4914c58f1668"],"directories":[]}]
