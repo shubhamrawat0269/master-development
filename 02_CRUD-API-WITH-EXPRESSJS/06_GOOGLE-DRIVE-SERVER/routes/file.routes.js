@@ -19,11 +19,11 @@ router.get("/:fileId", (req, res) => {
   );
 
   if (req.query.action === "download") {
-    res.set("Content-Disposition", "attachment");
+    res.set("Content-Disposition", `attachment; filename=${fileData.name}`);
   }
 
   res.sendFile(fullFilePath, (err) => {
-    if (err) {
+    if (!res.headersSent) {
       res.json({ message: "File Not Found" });
     }
   });

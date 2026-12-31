@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 function DirectoryView() {
-  const BASE_URL = "http://192.168.1.9:4000";
+  const BASE_URL = "http://localhost:4000";
   const [data, setData] = useState([]);
   const [progress, setProgress] = useState(0);
   const [newFileName, setNewFileName] = useState("");
@@ -24,11 +24,7 @@ function DirectoryView() {
     const fileDetails = e.target.files[0];
 
     const xhr = new XMLHttpRequest();
-    xhr.open(
-      "POST",
-      `${BASE_URL}/upload-file${dirPath ? "/" + dirPath : ""}`,
-      true,
-    );
+    xhr.open("POST", `${BASE_URL}/file/upload/${fileDetails.name}`, true);
     xhr.setRequestHeader("filename", fileDetails.name);
 
     xhr.onload = function () {
@@ -51,17 +47,13 @@ function DirectoryView() {
     xhr.send(fileDetails);
   }
 
-  async function handleDeleteFile(filename) {
-    const response = await fetch(
-      `${BASE_URL}/files${dirPath ? "/" + dirPath : ""}`,
-      {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ filename }),
+  async function handleDeleteFile(fileId) {
+    const response = await fetch(`${BASE_URL}/file/${fileId}`, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
       },
-    );
+    });
 
     const actualData = await response.text();
     getData();
@@ -93,18 +85,14 @@ function DirectoryView() {
     setNewFileName(oldFileName);
   }
 
-  async function onSaveFile(oldFileName) {
-    // console.log({ oldFileName, newFileName });
-    const response = await fetch(
-      `${BASE_URL}/edit-file${dirPath ? "/" + dirPath : ""}`,
-      {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ oldFileName, newFileName }),
+  async function onSaveFile(fileId) {
+    const response = await fetch(`${BASE_URL}/file/edit/${fileId}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
       },
-    );
+      body: JSON.stringify({ newFileName }),
+    });
 
     const actualData = await response.text();
     getData();
@@ -114,7 +102,7 @@ function DirectoryView() {
 
   return (
     <div>
-      <h1>Doogle Drive</h1>
+      <h1>Mini Drive.</h1>
       <input type="file" onChange={handleFileChange} />
       <input
         type="text"
@@ -131,40 +119,29 @@ function DirectoryView() {
         <button onClick={handleCreateDirectory}>Create Directory</button>
       </div>
       <div>
-        {!data.length ? (
+        {!data?.files?.length ? (
           <p>No Files/Directory Found.</p>
         ) : (
-          data.map((item, id) => {
+          data.files.map(({ id, name, parentDirId }) => {
             return (
               <div key={id} className="container">
-                <span>{item.type === "file" ? "🗃️" : "📁"}</span>
-                <p>{item.name}</p>
+                <span>🗃️</span>
+                <p>{name}</p>
                 <div className="container">
-                  {item.type === "file" ? (
-                    <div className="container">
-                      <a
-                        href={`${BASE_URL}/files${dirPath ? "/" + dirPath : ""}/${item.name}?action=preview`}
-                      >
-                        Preview
-                      </a>
-                      <a
-                        href={`${BASE_URL}/files${dirPath ? "/" + dirPath : ""}/${item.name}?action=download`}
-                      >
-                        Download
-                      </a>
-                    </div>
-                  ) : (
-                    <div className="container">
-                      <Link to={`./${item.name}`}>Open</Link>
-                    </div>
-                  )}
-                  <button onClick={() => handleDeleteFile(item.name)}>
-                    Delete
-                  </button>
-                  <button onClick={() => onRenameFile(item.name)}>
-                    Rename
-                  </button>
-                  <button onClick={() => onSaveFile(item.name)}>Save</button>
+                  <div className="container">
+                    <a href={`${BASE_URL}/file/${id}?action=preview`}>
+                      Preview
+                    </a>
+                    <a href={`${BASE_URL}/file/${id}?action=download`}>
+                      Download
+                    </a>
+                  </div>
+                  {/* <div className="container">
+                    <Link to={`./${item.name}`}>Open</Link>
+                  </div> */}
+                  <button onClick={() => handleDeleteFile(id)}>Delete</button>
+                  <button onClick={() => onRenameFile(name)}>Rename</button>
+                  <button onClick={() => onSaveFile(id)}>Save</button>
                 </div>
               </div>
             );
