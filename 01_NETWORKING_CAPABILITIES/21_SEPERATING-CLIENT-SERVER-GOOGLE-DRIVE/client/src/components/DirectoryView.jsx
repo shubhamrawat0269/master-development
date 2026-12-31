@@ -68,10 +68,11 @@ function DirectoryView() {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            dirname: newDirectoryName,
           },
-          body: JSON.stringify({ newDirectoryName }),
         },
       );
+
       const resInJSON = await res.json();
       setNewDirectoryName("");
       getData();

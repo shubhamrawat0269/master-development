@@ -1,6 +1,6 @@
 import path from "path";
 import express from "express";
-import { mkdir } from "fs/promises";
+import { mkdir, writeFile } from "fs/promises";
 import filesDB from "../filesDB.json" with { type: "json" };
 import folderDB from "../folderDB.json" with { type: "json" };
 
@@ -14,26 +14,35 @@ router.get("{/*id}", async (req, res) => {
     const files = rootDirectory.files.map((fileId) => {
       return filesDB.find((file) => file.id === fileId);
     });
-    res.json({ ...rootDirectory, files });
+    const directories = rootDirectory.directories.map((dId) => {
+      return folderDB.find((file) => file.id === dId);
+    });
+    res.json({ ...rootDirectory, files, directories });
   } else {
     const folderData = folderDB.find((file) => file.id === id[0]);
     res.json(folderData);
   }
 });
 
-router.post("/:newDirectoryName", async (req, res) => {
-  const { newDirectoryName } = req.params;
+router.post("{/*parentDirId}", async (req, res) => {
+  const parentDirId = req.params.parentDirId || folderDB[0].id;
+  const { dirname } = req.headers;
+  const id = crypto.randomUUID();
+
+  const parentDir = folderDB.find((dir) => dir.id === parentDirId);
+  parentDir.directories.push(id);
+
+  folderDB.push({
+    id,
+    name: dirname,
+    parentDirId,
+    files: [],
+    folder: [],
+  });
 
   try {
-    const fullFilePath = path.join(
-      import.meta.dirname,
-      "..",
-      "public",
-      ...pathname,
-      newDirectoryName,
-    );
-
-    res.json({ message: "Directory Created Successfully" });
+    await writeFile("./folderDB.json", JSON.stringify(folderDB));
+    res.status(201).json({ message: "Directory Created Successfully" });
   } catch (error) {
     console.error(error.message);
     res.status(500).json({ error: "Unable to create directory" });
