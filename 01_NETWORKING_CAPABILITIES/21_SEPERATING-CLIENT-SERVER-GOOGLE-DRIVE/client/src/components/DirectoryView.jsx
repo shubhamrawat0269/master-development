@@ -119,34 +119,46 @@ function DirectoryView() {
         <button onClick={handleCreateDirectory}>Create Directory</button>
       </div>
       <div>
-        {!data?.files?.length ? (
-          <p>No Files/Directory Found.</p>
-        ) : (
-          data.files.map(({ id, name, parentDirId }) => {
-            return (
-              <div key={id} className="container">
-                <span>🗃️</span>
-                <p>{name}</p>
+        {data?.directories?.map(({ id, name }) => {
+          return (
+            <div key={id} className="container">
+              <span>📁</span>
+              <p>{name}</p>
+              <div className="container">
                 <div className="container">
                   <div className="container">
-                    <a href={`${BASE_URL}/file/${id}?action=preview`}>
-                      Preview
-                    </a>
-                    <a href={`${BASE_URL}/file/${id}?action=download`}>
-                      Download
-                    </a>
+                    <Link to={`./${name}`}>Open</Link>
                   </div>
-                  {/* <div className="container">
+                </div>
+                <button onClick={() => handleDeleteFile(id)}>Delete</button>
+                <button onClick={() => onRenameFile(name)}>Rename</button>
+                <button onClick={() => onSaveFile(id)}>Save</button>
+              </div>
+            </div>
+          );
+        })}
+        {data?.files?.map(({ id, name }) => {
+          return (
+            <div key={id} className="container">
+              <span>🗃️</span>
+              <p>{name}</p>
+              <div className="container">
+                <div className="container">
+                  <a href={`${BASE_URL}/file/${id}?action=preview`}>Preview</a>
+                  <a href={`${BASE_URL}/file/${id}?action=download`}>
+                    Download
+                  </a>
+                </div>
+                {/* <div className="container">
                     <Link to={`./${item.name}`}>Open</Link>
                   </div> */}
-                  <button onClick={() => handleDeleteFile(id)}>Delete</button>
-                  <button onClick={() => onRenameFile(name)}>Rename</button>
-                  <button onClick={() => onSaveFile(id)}>Save</button>
-                </div>
+                <button onClick={() => handleDeleteFile(id)}>Delete</button>
+                <button onClick={() => onRenameFile(name)}>Rename</button>
+                <button onClick={() => onSaveFile(id)}>Save</button>
               </div>
-            );
-          })
-        )}
+            </div>
+          );
+        })}
       </div>
     </div>
   );

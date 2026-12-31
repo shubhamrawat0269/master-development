@@ -21,9 +21,8 @@ router.get("{/*id}", async (req, res) => {
   }
 });
 
-router.post("{/*pathname}", async (req, res) => {
-  const { pathname = [] } = req.params;
-  const { newDirectoryName } = req.body;
+router.post("/:newDirectoryName", async (req, res) => {
+  const { newDirectoryName } = req.params;
 
   try {
     const fullFilePath = path.join(
@@ -33,8 +32,6 @@ router.post("{/*pathname}", async (req, res) => {
       ...pathname,
       newDirectoryName,
     );
-
-    await mkdir(fullFilePath);
 
     res.json({ message: "Directory Created Successfully" });
   } catch (error) {
