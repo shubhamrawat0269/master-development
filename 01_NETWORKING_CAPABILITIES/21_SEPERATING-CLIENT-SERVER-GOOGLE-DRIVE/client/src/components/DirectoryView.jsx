@@ -7,18 +7,16 @@ function DirectoryView() {
   const [progress, setProgress] = useState(0);
   const [newFileName, setNewFileName] = useState("");
   const [newDirectoryName, setNewDirectoryName] = useState("");
-  const { "*": dirPath } = useParams();
+  const { dirId } = useParams();
 
   async function getData() {
-    const res = await fetch(
-      `${BASE_URL}/directory${dirPath ? "/" + dirPath : ""}`,
-    );
+    const res = await fetch(`${BASE_URL}/directory${dirId ? "/" + dirId : ""}`);
     const resInJSON = await res.json();
     setData(resInJSON);
   }
   useEffect(() => {
     getData();
-  }, [dirPath]);
+  }, [dirId]);
 
   async function handleFileChange(e) {
     const fileDetails = e.target.files[0];
@@ -63,7 +61,7 @@ function DirectoryView() {
   async function handleCreateDirectory() {
     try {
       const res = await fetch(
-        `${BASE_URL}/directory${dirPath ? "/" + dirPath : ""}`,
+        `${BASE_URL}/directory${dirId ? "/" + dirId : ""}`,
         {
           method: "POST",
           headers: {
@@ -128,7 +126,7 @@ function DirectoryView() {
               <div className="container">
                 <div className="container">
                   <div className="container">
-                    <Link to={`./${name}`}>Open</Link>
+                    <Link to={`./directory/${id}`}>Open</Link>
                   </div>
                 </div>
                 <button onClick={() => handleDeleteFile(id)}>Delete</button>

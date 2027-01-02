@@ -1,31 +1,27 @@
-import path from "path";
 import express from "express";
-import { mkdir, writeFile } from "fs/promises";
+import { writeFile } from "fs/promises";
 import filesDB from "../filesDB.json" with { type: "json" };
 import folderDB from "../folderDB.json" with { type: "json" };
 
 const router = express.Router();
 
-router.get("{/*id}", async (req, res) => {
-  const { id } = req.params;
+router.get("{/*id}", (req, res) => {
+  const id = req.params.id?.[0] ?? folderDB[0]?.id;
+  const directoryData = folderDB.find((directory) => directory.id === id);
 
-  if (!id) {
-    const rootDirectory = folderDB[0];
-    const files = rootDirectory.files.map((fileId) => {
-      return filesDB.find((file) => file.id === fileId);
-    });
-    const directories = rootDirectory.directories.map((dId) => {
-      return folderDB.find((file) => file.id === dId);
-    });
-    res.json({ ...rootDirectory, files, directories });
-  } else {
-    const folderData = folderDB.find((file) => file.id === id[0]);
-    res.json(folderData);
-  }
+  const files = directoryData.files?.map((fileId) =>
+    filesDB.find((file) => file.id === fileId),
+  );
+
+  const directories = directoryData.directories?.map((directoryId) =>
+    folderDB.find((folder) => folder.id === directoryId),
+  );
+
+  return res.json({ ...directoryData, files, directories });
 });
 
 router.post("{/*parentDirId}", async (req, res) => {
-  const parentDirId = req.params.parentDirId || folderDB[0].id;
+  const parentDirId = req.params.parentDirId?.[0] ?? folderDB[0]?.id;
   const { dirname } = req.headers;
   const id = crypto.randomUUID();
 
@@ -37,7 +33,7 @@ router.post("{/*parentDirId}", async (req, res) => {
     name: dirname,
     parentDirId,
     files: [],
-    folder: [],
+    directories: [],
   });
 
   try {
